@@ -45,3 +45,4 @@ Requirements: JDK 17, Android SDK 35.
 Some vendors (Xiaomi/MIUI, Huawei/EMUI, Samsung) aggressively kill background
 services. If protection stops after a while, allow OledGuard to run in the
 background and disable battery optimization for it in system settings.
+
