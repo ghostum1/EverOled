@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">OledGuard</string>
+    <string name="app_tagline">OLED burn-in protection</string>
+    <string name="github">GitHub</string>
+    <string name="github_desc">Open the source code on GitHub</string>
+
+    <string name="accessibility_description">Detects the active app so the burn-in overlay is shown only in apps you choose.</string>
+
+    <string name="burn_protection_title">Burn-in protection</string>
+    <string name="burn_protection_subtitle">Master switch</string>
+    <string name="protection_on">Protection is active</string>
+    <string name="protection_off">Protection is off</string>
+
+    <string name="status_overlay">Overlay</string>
+    <string name="status_accessibility">Accessibility</string>
+    <string name="status_granted">Ready</string>
+    <string name="status_missing">Required</string>
+    <string name="status_tap_to_fix">Tap to set up</string>
+
+    <string name="apps_section">Protected apps</string>
+    <string name="apps_count">%1$d apps</string>
+    <string name="add_app">Add app</string>
+    <string name="choose_app">Choose app</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_results">Nothing found</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <string name="opacity">Opacity</string>
+    <string name="opacity_percent">Opacity %1$d%%</string>
+    <string name="elements_count">Elements (%1$d)</string>
+    <string name="edit_elements">Elements</string>
+
+    <string name="empty_title">No apps yet</string>
+    <string name="empty_subtitle">Add an app and draw dark zones over its static elements.</string>
+
+    <string name="notification_channel">Overlay service</string>
+    <string name="notification_title">OledGuard is active</string>
+    <string name="notification_text">Static element overlay is enabled</string>
+
+    <string name="editor_title">Elements · %1$s</string>
+    <string name="editor_hint">Drag elements to move them. The cyan dot in the bottom-right corner resizes.</string>
+    <string name="editor_panel_title">OledGuard editor</string>
+    <string name="editor_panel_drag">Drag here</string>
+    <string name="new_element">New element</string>
+    <string name="element_default_name">Element %1$d</string>
+    <string name="width">Width</string>
+    <string name="height">Height</string>
+    <string name="corner_radius">Corner radius (dp)</string>
+    <string name="width_label">Width: %1$d%%</string>
+    <string name="height_label">Height: %1$d%%</string>
+    <string name="radius_label">Radius: %1$d dp</string>
+    <string name="dim_label">Dimming: %1$d%%</string>
+    <string name="add_element">+ Add</string>
+    <string name="delete_element">Delete</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+    <string name="element_selected">Selected element</string>
+
+    <string name="permission_hint_overlay">Allow OledGuard to draw over other apps.</string>
+    <string name="permission_hint_accessibility">Enable the OledGuard accessibility service to detect the active app.</string>
+    <string name="permission_hint_both">Two permissions are required for the overlay to work.</string>
+
+    <string name="language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_en">English</string>
+    <string name="language_ru">Русский</string>
+
+    <string name="settings_section">Settings</string>
+    <string name="hide_on_keyboard_title">Hide when keyboard is open</string>
+    <string name="hide_on_keyboard_subtitle">The overlay steps aside while you type, so it never covers the input field or suggestions. It comes back the moment the keyboard closes.</string>
+    <string name="compatibility_title">Compatibility mode</string>
+    <string name="compatibility_subtitle">Use this on MIUI, HyperOS or ColorOS if the overlay does not appear even though both permissions are granted. Blocks may then disappear with up to ~0.7 s delay. Requires usage access.</string>
+    <string name="compatibility_permission_hint">Grant usage access to OledGuard, then turn compatibility mode on.</string>
+    <string name="github_card_text">Enjoying OledGuard? Drop a star on GitHub or share it with friends — your support keeps this open-source project growing!</string>
+</resources>

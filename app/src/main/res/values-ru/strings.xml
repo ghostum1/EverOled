@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">OledGuard</string>
+    <string name="app_tagline">Защита OLED от выгорания</string>
+    <string name="github">GitHub</string>
+    <string name="github_desc">Открыть исходный код на GitHub</string>
+
+    <string name="accessibility_description">Определяет активное приложение, чтобы показывать слой перекрытия только там, где вы его включили.</string>
+
+    <string name="burn_protection_title">Защита от выгорания</string>
+    <string name="burn_protection_subtitle">Мастер-переключатель</string>
+    <string name="protection_on">Защита включена</string>
+    <string name="protection_off">Защита выключена</string>
+
+    <string name="status_overlay">Оверлей</string>
+    <string name="status_accessibility">Служба доступа</string>
+    <string name="status_granted">Готово</string>
+    <string name="status_missing">Нужно разрешение</string>
+    <string name="status_tap_to_fix">Нажмите, чтобы настроить</string>
+
+    <string name="apps_section">Защищённые приложения</string>
+    <string name="apps_count">%1$d прил.</string>
+    <string name="add_app">Добавить приложение</string>
+    <string name="choose_app">Выберите приложение</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="no_results">Ничего не найдено</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete">Удалить</string>
+
+    <string name="opacity">Прозрачность</string>
+    <string name="opacity_percent">Прозрачность %1$d%%</string>
+    <string name="elements_count">Элементы (%1$d)</string>
+    <string name="edit_elements">Элементы</string>
+
+    <string name="empty_title">Пока пусто</string>
+    <string name="empty_subtitle">Добавьте приложение и закройте тёмными зонами его статичные элементы.</string>
+
+    <string name="notification_channel">Сервис оверлея</string>
+    <string name="notification_title">OledGuard активен</string>
+    <string name="notification_text">Перекрытие статичных элементов включено</string>
+
+    <string name="editor_title">Элементы · %1$s</string>
+    <string name="editor_hint">Перетаскивайте элементы. Голубая точка в правом нижнем углу меняет размер.</string>
+    <string name="editor_panel_title">Редактор OledGuard</string>
+    <string name="editor_panel_drag">Тяните здесь</string>
+    <string name="new_element">Новый элемент</string>
+    <string name="element_default_name">Элемент %1$d</string>
+    <string name="width">Ширина</string>
+    <string name="height">Высота</string>
+    <string name="corner_radius">Скругление (dp)</string>
+    <string name="width_label">Ширина: %1$d%%</string>
+    <string name="height_label">Высота: %1$d%%</string>
+    <string name="radius_label">Скругление: %1$d dp</string>
+    <string name="dim_label">Затемнение: %1$d%%</string>
+    <string name="add_element">+ Добавить</string>
+    <string name="delete_element">Удалить</string>
+    <string name="done">Готово</string>
+    <string name="close">Закрыть</string>
+    <string name="element_selected">Выбранный элемент</string>
+
+    <string name="permission_hint_overlay">Разрешите OledGuard рисовать поверх других приложений.</string>
+    <string name="permission_hint_accessibility">Включите службу доступности OledGuard, чтобы определять активное приложение.</string>
+    <string name="permission_hint_both">Для работы оверлея нужны два разрешения.</string>
+
+    <string name="language">Язык</string>
+    <string name="language_system">Системный</string>
+    <string name="language_en">English</string>
+    <string name="language_ru">Русский</string>
+
+    <string name="settings_section">Настройки</string>
+    <string name="hide_on_keyboard_title">Прятать при открытой клавиатуре</string>
+    <string name="hide_on_keyboard_subtitle">Оверлей убирается, пока вы печатаете, и не закрывает поле ввода и подсказки. Возвращается сразу после закрытия клавиатуры.</string>
+    <string name="compatibility_title">Режим совместимости</string>
+    <string name="compatibility_subtitle">Включите на MIUI, HyperOS или ColorOS, если блоки не появляются, хотя оба разрешения выданы. Тогда блоки могут исчезать с задержкой до ~0,7 с. Нужен доступ к статистике использования.</string>
+    <string name="compatibility_permission_hint">Выдайте OledGuard доступ к статистике использования и включите режим совместимости.</string>
+    <string name="github_card_text">Нравится OledGuard? Поддержите проект звездой на GitHub или поделитесь им с друзьями — это лучшая мотивация развивать приложение дальше!</string>
+</resources>
