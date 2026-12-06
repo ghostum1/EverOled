@@ -351,6 +351,8 @@ class OverlayService : Service() {
             type,
             // Пока оверлей не в редакторе, окно обязано пропускать все
             // касания и свайпы в приложение под ним.
+            // baseFlags() уже содержит FLAG_LAYOUT_IN_SCREEN и
+            // FLAG_LAYOUT_NO_LIMITS — они действуют для обоих типов окна.
             baseFlags(touchable = isEditMode),
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -358,7 +360,18 @@ class OverlayService : Service() {
             // Альфа окна всегда 1.0f: прозрачность задают только пиксели,
             // которые рисует OverlayView, а не само окно.
             alpha = 1.0f
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // LayoutParams по умолчанию подгоняет окно под системные бары
+                // (mFitInsetsTypes = systemBars, mFitInsetsSides = all). Для
+                // TYPE_ACCESSIBILITY_OVERLAY эта подгонка сдвигает окно вниз
+                // на высоту строки состояния, хотя FLAG_LAYOUT_IN_SCREEN стоит.
+                // Отключаем её, чтобы окно начиналось от y = 0 — так же, как
+                // окно редактора (TYPE_APPLICATION_OVERLAY).
+                setFitInsetsTypes(0)
+                setFitInsetsSides(0)
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
