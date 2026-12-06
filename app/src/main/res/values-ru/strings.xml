@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OledGuard</string>
+    <string name="app_name">EverOled</string>
     <string name="app_tagline">Защита OLED от выгорания</string>
     <string name="github">GitHub</string>
     <string name="github_desc">Открыть исходный код на GitHub</string>
@@ -35,12 +35,12 @@
     <string name="empty_subtitle">Добавьте приложение и закройте тёмными зонами его статичные элементы.</string>
 
     <string name="notification_channel">Сервис оверлея</string>
-    <string name="notification_title">OledGuard активен</string>
+    <string name="notification_title">EverOled активен</string>
     <string name="notification_text">Перекрытие статичных элементов включено</string>
 
     <string name="editor_title">Элементы · %1$s</string>
     <string name="editor_hint">Перетаскивайте элементы. Голубая точка в правом нижнем углу меняет размер.</string>
-    <string name="editor_panel_title">Редактор OledGuard</string>
+    <string name="editor_panel_title">Редактор EverOled</string>
     <string name="editor_panel_drag">Тяните здесь</string>
     <string name="new_element">Новый элемент</string>
     <string name="element_default_name">Элемент %1$d</string>
@@ -57,8 +57,8 @@
     <string name="close">Закрыть</string>
     <string name="element_selected">Выбранный элемент</string>
 
-    <string name="permission_hint_overlay">Разрешите OledGuard рисовать поверх других приложений.</string>
-    <string name="permission_hint_accessibility">Включите службу доступности OledGuard, чтобы определять активное приложение.</string>
+    <string name="permission_hint_overlay">Разрешите EverOled рисовать поверх других приложений.</string>
+    <string name="permission_hint_accessibility">Включите службу доступности EverOled, чтобы определять активное приложение.</string>
     <string name="permission_hint_both">Для работы оверлея нужны два разрешения.</string>
 
     <string name="language">Язык</string>
@@ -71,6 +71,6 @@
     <string name="hide_on_keyboard_subtitle">Оверлей убирается, пока вы печатаете, и не закрывает поле ввода и подсказки. Возвращается сразу после закрытия клавиатуры.</string>
     <string name="compatibility_title">Режим совместимости</string>
     <string name="compatibility_subtitle">Включите на MIUI, HyperOS или ColorOS, если блоки не появляются, хотя оба разрешения выданы. Тогда блоки могут исчезать с задержкой до ~0,7 с. Нужен доступ к статистике использования.</string>
-    <string name="compatibility_permission_hint">Выдайте OledGuard доступ к статистике использования и включите режим совместимости.</string>
-    <string name="github_card_text">Нравится OledGuard? Поддержите проект звездой на GitHub или поделитесь им с друзьями — это лучшая мотивация развивать приложение дальше!</string>
+    <string name="compatibility_permission_hint">Выдайте EverOled доступ к статистике использования и включите режим совместимости.</string>
+    <string name="github_card_text">Нравится EverOled? Поддержите проект звездой на GitHub или поделитесь им с друзьями — это лучшая мотивация развивать приложение дальше!</string>
 </resources>

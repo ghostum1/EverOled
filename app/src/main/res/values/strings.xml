@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OledGuard</string>
+    <string name="app_name">EverOled</string>
     <string name="app_tagline">OLED burn-in protection</string>
     <string name="github">GitHub</string>
     <string name="github_desc">Open the source code on GitHub</string>
@@ -35,12 +35,12 @@
     <string name="empty_subtitle">Add an app and draw dark zones over its static elements.</string>
 
     <string name="notification_channel">Overlay service</string>
-    <string name="notification_title">OledGuard is active</string>
+    <string name="notification_title">EverOled is active</string>
     <string name="notification_text">Static element overlay is enabled</string>
 
     <string name="editor_title">Elements · %1$s</string>
     <string name="editor_hint">Drag elements to move them. The cyan dot in the bottom-right corner resizes.</string>
-    <string name="editor_panel_title">OledGuard editor</string>
+    <string name="editor_panel_title">EverOled editor</string>
     <string name="editor_panel_drag">Drag here</string>
     <string name="new_element">New element</string>
     <string name="element_default_name">Element %1$d</string>
@@ -57,8 +57,8 @@
     <string name="close">Close</string>
     <string name="element_selected">Selected element</string>
 
-    <string name="permission_hint_overlay">Allow OledGuard to draw over other apps.</string>
-    <string name="permission_hint_accessibility">Enable the OledGuard accessibility service to detect the active app.</string>
+    <string name="permission_hint_overlay">Allow EverOled to draw over other apps.</string>
+    <string name="permission_hint_accessibility">Enable the EverOled accessibility service to detect the active app.</string>
     <string name="permission_hint_both">Two permissions are required for the overlay to work.</string>
 
     <string name="language">Language</string>
@@ -71,6 +71,6 @@
     <string name="hide_on_keyboard_subtitle">The overlay steps aside while you type, so it never covers the input field or suggestions. It comes back the moment the keyboard closes.</string>
     <string name="compatibility_title">Compatibility mode</string>
     <string name="compatibility_subtitle">Use this on MIUI, HyperOS or ColorOS if the overlay does not appear even though both permissions are granted. Blocks may then disappear with up to ~0.7 s delay. Requires usage access.</string>
-    <string name="compatibility_permission_hint">Grant usage access to OledGuard, then turn compatibility mode on.</string>
-    <string name="github_card_text">Enjoying OledGuard? Drop a star on GitHub or share it with friends — your support keeps this open-source project growing!</string>
+    <string name="compatibility_permission_hint">Grant usage access to EverOled, then turn compatibility mode on.</string>
+    <string name="github_card_text">Enjoying EverOled? Drop a star on GitHub or share it with friends — your support keeps this open-source project growing!</string>
 </resources>

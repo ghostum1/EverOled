@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OledGuard"
+rootProject.name = "EverOled"
 include(":app")

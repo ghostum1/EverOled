@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.os.LocaleListCompat
@@ -78,7 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-const val GITHUB_URL = "https://github.com/ghostum1/OledGuard"
+const val GITHUB_URL = "https://github.com/ghostum1/EverOled"
 private const val ICON_BITMAP_PX = 144
 
 class MainActivity : AppCompatActivity() {
@@ -325,13 +326,12 @@ fun MainScreen(
                         val context = LocalContext.current
                         // Иконка приложения: R.mipmap.ic_launcher — adaptive-icon
                         // XML, painterResource его не отрисует, поэтому берём
-                        // готовый Drawable из PackageManager и растеризуем.
+                        // Drawable ресурса и растеризуем.
                         val appIcon = remember(context) {
                             runCatching {
-                                context.packageManager
-                                    .getApplicationIcon(context.packageName)
-                                    .toBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX)
-                                    .asImageBitmap()
+                                AppCompatResources.getDrawable(context, R.mipmap.ic_launcher)
+                                    ?.toBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX)
+                                    ?.asImageBitmap()
                             }.getOrNull()
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -362,7 +362,7 @@ fun MainScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            "O",
+                                            "E",
                                             fontWeight = FontWeight.Black,
                                             fontSize = 20.sp,
                                             color = Color(0xFF04141A)
@@ -651,7 +651,12 @@ private fun MasterCard(
                 Switch(checked = enabled, onCheckedChange = onToggle)
             }
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Чипы разрешений стоят друг под другом на всю ширину карточки:
+            // в одной строке правый чип сжимался и ломал длинные подписи.
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 StatusChip(
                     label = stringResource(R.string.status_overlay),
                     granted = overlayGranted,
@@ -681,11 +686,14 @@ private fun StatusChip(label: String, granted: Boolean, onClick: () -> Unit) {
         shape = CircleShape,
         color = if (granted) OledAccent.copy(alpha = 0.12f) else OledDanger.copy(alpha = 0.14f),
         modifier = Modifier
+            .fillMaxWidth()
             .clip(CircleShape)
             .clickable(onClick = onClick)
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -700,7 +708,9 @@ private fun StatusChip(label: String, granted: Boolean, onClick: () -> Unit) {
                     if (granted) R.string.status_granted else R.string.status_missing
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (granted) OledAccent else OledDanger
+                color = if (granted) OledAccent else OledDanger,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -811,8 +821,8 @@ fun AppRow(
                 )
                 Slider(
                     value = opacity,
-                    onValueChange = { opacity = it },
-                    onValueChangeFinished = { onOpacityChange(opacity) },
+                    onValueChange = { opacity = it.coerceIn(0f, 1f) },
+                    onValueChangeFinished = { onOpacityChange(opacity.coerceIn(0f, 1f)) },
                     valueRange = 0f..1f,
                     modifier = Modifier.weight(1f)
                 )

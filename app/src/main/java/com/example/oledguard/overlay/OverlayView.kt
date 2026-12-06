@@ -12,6 +12,7 @@ import com.example.oledguard.data.AppConfig
 import com.example.oledguard.data.OverlayElement
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
 class OverlayView(context: Context) : View(context) {
@@ -72,11 +73,12 @@ class OverlayView(context: Context) : View(context) {
             rect.set(left, top, right, bottom)
             val r = (el.cornerRadiusDp * density).coerceAtMost(min(rect.width(), rect.height()) / 2f)
 
+            // 100 % dimming must be a fully opaque pure black (#FF000000), so the
+            // result is rounded to an integer alpha and clamped to 0..255.
             val effectiveOpacity = if (editMode) el.opacity else (el.opacity * cfg.globalOpacity)
-            val alpha = if (effectiveOpacity >= 0.99f) 255 else (effectiveOpacity * 255f).toInt().coerceIn(0, 255)
+            val alpha = (effectiveOpacity.coerceIn(0f, 1f) * 255f).roundToInt().coerceIn(0, 255)
 
-            paint.color = Color.BLACK
-            paint.alpha = alpha
+            paint.color = Color.argb(alpha, 0, 0, 0)
             canvas.drawRoundRect(rect, r, r, paint)
 
             if (editMode) {

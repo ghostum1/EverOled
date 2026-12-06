@@ -463,8 +463,8 @@ class OverlayService : Service() {
         val (rCell, rTv, rSb) = makeCell(getString(R.string.radius_label, 12), 60) { p ->
             updateSelected { el -> el.copy(cornerRadiusDp = p.toFloat()) }
         }
-        val (oCell, oTv, oSb) = makeCell(getString(R.string.dim_label, 100), 90) { p ->
-            updateSelected { el -> el.copy(opacity = (p + 10) / 100f) }
+        val (oCell, oTv, oSb) = makeCell(getString(R.string.dim_label, 100), 100) { p ->
+            updateSelected { el -> el.copy(opacity = p / 100f) }
         }
         radiusLabelRef = rTv; radiusSeekRef = rSb
         opacityLabelRef = oTv; opacitySeekRef = oSb
@@ -578,7 +578,7 @@ class OverlayService : Service() {
         radiusSeekRef?.progress = rDp.coerceIn(0, 60)
 
         opacityLabelRef?.text = getString(R.string.dim_label, oPct)
-        opacitySeekRef?.progress = (oPct - 10).coerceIn(0, 90)
+        opacitySeekRef?.progress = oPct.coerceIn(0, 100)
         suppressSeek = false
     }
 

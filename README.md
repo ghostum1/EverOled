@@ -1,10 +1,10 @@
-# OledGuard
+# EverOled
 
 Android app that protects OLED screens from burn-in. It draws dark rounded zones
 over static UI elements (tabs, navigation bars, button panels) in the apps you
 choose — TikTok, YouTube Shorts, or any other app.
 
-Source: [github.com/ghostum1/OledGuard](https://github.com/ghostum1/OledGuard)
+Source: [github.com/ghostum1/EverOled](https://github.com/ghostum1/EverOled)
 
 ## Features
 
@@ -43,6 +43,6 @@ Requirements: JDK 17, Android SDK 35.
 ## Notes for OEM ROMs
 
 Some vendors (Xiaomi/MIUI, Huawei/EMUI, Samsung) aggressively kill background
-services. If protection stops after a while, allow OledGuard to run in the
+services. If protection stops after a while, allow EverOled to run in the
 background and disable battery optimization for it in system settings.
 

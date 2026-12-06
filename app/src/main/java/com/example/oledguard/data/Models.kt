@@ -12,7 +12,7 @@ data class OverlayElement(
     val widthPercent: Float = 0.08f,
     val heightPercent: Float = 0.08f,
     val cornerRadiusDp: Float = 12f,
-    val opacity: Float = 0.85f,
+    val opacity: Float = 1f,
     val color: Long = 0xFF000000
 )
 
@@ -21,7 +21,7 @@ data class AppConfig(
     val packageName: String,
     val label: String = "",
     val enabled: Boolean = true,
-    val globalOpacity: Float = 1f,
+    val globalOpacity: Float = 1.0f,
     val elements: List<OverlayElement> = emptyList()
 )
 
