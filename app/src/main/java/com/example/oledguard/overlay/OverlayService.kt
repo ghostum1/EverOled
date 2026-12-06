@@ -238,6 +238,10 @@ class OverlayService : Service() {
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
+                // Окно никогда не должно само по себе быть полупрозрачным:
+                // альфа задаётся только пикселями, которые рисует
+                // OverlayView в своей поверхности.
+                alpha = 1.0f
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
