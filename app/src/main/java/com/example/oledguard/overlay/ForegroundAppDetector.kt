@@ -11,10 +11,12 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.lang.ref.WeakReference
 
 /** Системные пакеты, чьи окна не считаются «активным приложением». */
 internal val SYSTEM_PACKAGES = setOf(
@@ -38,7 +40,7 @@ internal fun isSystemPackage(pkg: String): Boolean =
  * либо периодическим опросом UsageStatsManager в режиме совместимости.
  */
 object ForegroundAppTracker {
-    private const val TAG = "OledGuardTrace"
+    private const val TAG = "EverOledTrace"
 
     private val _currentPackage = MutableStateFlow<String?>(null)
     val currentPackage: StateFlow<String?> = _currentPackage.asStateFlow()
@@ -115,6 +117,7 @@ class ForegroundAppDetector : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        instanceRef = WeakReference(this)
         ForegroundAppTracker.setConnected(true)
         refreshImePackages(force = true)
         refreshImeVisibility()
@@ -220,14 +223,20 @@ class ForegroundAppDetector : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         handler.removeCallbacks(resyncRunnable)
+        clearInstance()
         ForegroundAppTracker.setConnected(false)
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(resyncRunnable)
+        clearInstance()
         ForegroundAppTracker.setConnected(false)
         super.onDestroy()
+    }
+
+    private fun clearInstance() {
+        if (instanceRef?.get() === this) instanceRef = null
     }
 
     override fun onInterrupt() {
@@ -255,9 +264,27 @@ class ForegroundAppDetector : AccessibilityService() {
     }
 
     companion object {
-        private const val TAG = "OledGuardTrace"
+        private const val TAG = "EverOledTrace"
         private const val IME_CACHE_TTL_MS = 10_000L
         private const val RESYNC_DELAY_MS = 120L
+
+        /**
+         * Ссылка на подключённую службу. Окна TYPE_ACCESSIBILITY_OVERLAY можно
+         * добавлять только через WindowManager самой службы — это единственный
+         * тип окна, на который не действует системное ограничение
+         * непрозрачности 0.8f (InputManager.maximumObscuringOpacityForTouch)
+         * на Android 12+.
+         */
+        @Volatile
+        private var instanceRef: WeakReference<ForegroundAppDetector>? = null
+
+        /** WindowManager активной службы доступности либо null, если её нет. */
+        fun windowManagerOrNull(): WindowManager? {
+            val service = instanceRef?.get() ?: return null
+            return runCatching {
+                service.getSystemService(WINDOW_SERVICE) as? WindowManager
+            }.getOrNull()
+        }
 
         /**
          * Проверяет, что служба действительно включена пользователем:

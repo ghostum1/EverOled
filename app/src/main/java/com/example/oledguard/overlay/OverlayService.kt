@@ -56,6 +56,14 @@ class OverlayService : Service() {
 
     private var overlayView: OverlayView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
+
+    // WindowManager, через который реально добавлен оверлей: либо службы
+    // доступности (TYPE_ACCESSIBILITY_OVERLAY), либо свой (резервный).
+    private var overlayWm: WindowManager? = null
+
+    // WindowManager службы, который уже отказал в TYPE_ACCESSIBILITY_OVERLAY.
+    private var failedA11yWm: WindowManager? = null
+
     private var editorPanel: View? = null
 
     private var currentPkg: String? = null
@@ -90,8 +98,11 @@ class OverlayService : Service() {
             combine(
                 repo.state,
                 ForegroundAppTracker.currentPackage,
-                ForegroundAppTracker.imeVisible
-            ) { s, p, ime -> Triple(s, p, ime) }
+                ForegroundAppTracker.imeVisible,
+                // Подключение/отключение службы доступности меняет тип окна
+                // оверлея, поэтому оно тоже должно пересобирать состояние.
+                ForegroundAppTracker.connected
+            ) { s, p, ime, _ -> Triple(s, p, ime) }
                 .collect { (state, pkg, ime) -> apply(state, pkg, ime) }
         }
         scope.launch {
@@ -223,6 +234,16 @@ class OverlayService : Service() {
     }
 
     private fun showOrUpdate(pkg: String, cfg: AppConfig) {
+        // Окно, добавленное через WindowManager службы доступности
+        // (TYPE_ACCESSIBILITY_OVERLAY), не попадает под системное ограничение
+        // непрозрачности 0.8f на Android 12+. Если тип окна изменился
+        // (служба подключилась или отключилась) — пересоздаём его.
+        val desiredType = overlayWindowType()
+        if (overlayView != null && overlayParams?.type != desiredType) {
+            Log.d(TAG, "overlay type ${overlayParams?.type} -> $desiredType, recreate")
+            hideOverlayOnly()
+        }
+
         val existing = overlayView
         // Идемпотентность: ничего не трогаем, если для этого пакета уже
         // нарисован ровно этот конфиг и мы не в редакторе.
@@ -230,45 +251,7 @@ class OverlayService : Service() {
             return
         }
         if (existing == null) {
-            val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                baseFlags(touchable = isEditMode),
-                PixelFormat.TRANSLUCENT
-            ).apply {
-                gravity = Gravity.TOP or Gravity.START
-                // Окно никогда не должно само по себе быть полупрозрачным:
-                // альфа задаётся только пикселями, которые рисует
-                // OverlayView в своей поверхности.
-                alpha = 1.0f
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    layoutInDisplayCutoutMode =
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                }
-            }
-            val v = OverlayView(this).apply {
-                editMode = isEditMode
-                onSelectElement = { syncPanelFromSelection() }
-                onUpdateElement = { updated ->
-                    val c = currentConfig
-                    if (c != null) {
-                        currentConfig = c.copy(
-                            elements = c.elements.map { if (it.id == updated.id) updated else it }
-                        )
-                        syncPanelFromSelection()
-                    }
-                }
-            }
-            try {
-                wm.addView(v, params)
-                overlayView = v
-                overlayParams = params
-                Log.d(TAG, "add overlay: pkg=$pkg elements=${cfg.elements.size}")
-            } catch (e: Exception) {
-                Log.d(TAG, "add overlay failed for $pkg: ${e.message}")
-                return
-            }
+            if (!addOverlayView(pkg)) return
         } else if (shownPkg != pkg) {
             Log.d(TAG, "switch overlay: ${shownPkg ?: "null"} -> $pkg")
         }
@@ -276,6 +259,89 @@ class OverlayService : Service() {
         shownPkg = pkg
         shownCfg = cfg
     }
+
+    /**
+     * TYPE_ACCESSIBILITY_OVERLAY доступен только через WindowManager
+     * подключённой службы доступности. Если её нет — резервный
+     * TYPE_APPLICATION_OVERLAY (на Android 12+ он может просвечивать
+     * примерно на 0.8f).
+     */
+    private fun overlayWindowType(): Int {
+        val a11yWm = ForegroundAppDetector.windowManagerOrNull()
+        return if (a11yWm != null && a11yWm !== failedA11yWm) {
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+        } else {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        }
+    }
+
+    private fun addOverlayView(pkg: String): Boolean {
+        val a11yWm = ForegroundAppDetector.windowManagerOrNull()
+        if (a11yWm != null && a11yWm !== failedA11yWm) {
+            if (tryAddOverlay(a11yWm, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)) {
+                Log.d(TAG, "add overlay (accessibility): pkg=$pkg elements=${currentConfig?.elements?.size ?: 0}")
+                return true
+            }
+            // Служба есть, но окно она не отдала — больше не пробуем этот
+            // WindowManager, иначе каждый apply будет пересоздавать окно.
+            failedA11yWm = a11yWm
+            Log.w(TAG, "accessibility overlay rejected, falling back to application overlay")
+        }
+        if (tryAddOverlay(wm, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)) {
+            Log.d(TAG, "add overlay (application): pkg=$pkg")
+            return true
+        }
+        Log.d(TAG, "add overlay failed for $pkg")
+        return false
+    }
+
+    private fun tryAddOverlay(target: WindowManager, type: Int): Boolean {
+        val params = buildOverlayParams(type)
+        val v = OverlayView(this).apply {
+            editMode = isEditMode
+            onSelectElement = { syncPanelFromSelection() }
+            onUpdateElement = { updated ->
+                val c = currentConfig
+                if (c != null) {
+                    currentConfig = c.copy(
+                        elements = c.elements.map { if (it.id == updated.id) updated else it }
+                    )
+                    syncPanelFromSelection()
+                }
+            }
+        }
+        return try {
+            target.addView(v, params)
+            overlayView = v
+            overlayParams = params
+            overlayWm = target
+            true
+        } catch (e: Exception) {
+            Log.d(TAG, "addView(type=$type) failed: ${e.message}")
+            runCatching { target.removeViewImmediate(v) }
+            false
+        }
+    }
+
+    private fun buildOverlayParams(type: Int): WindowManager.LayoutParams =
+        WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            type,
+            // Пока оверлей не в редакторе, окно обязано пропускать все
+            // касания и свайпы в приложение под ним.
+            baseFlags(touchable = isEditMode),
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            // Альфа окна всегда 1.0f: прозрачность задают только пиксели,
+            // которые рисует OverlayView, а не само окно.
+            alpha = 1.0f
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
 
     private fun baseFlags(touchable: Boolean): Int {
         var f = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -296,7 +362,7 @@ class OverlayService : Service() {
             }
             overlayParams?.let { p ->
                 p.flags = baseFlags(touchable = true)
-                runCatching { wm.updateViewLayout(ov, p) }
+                runCatching { (overlayWm ?: wm).updateViewLayout(ov, p) }
             }
         }
         showEditorPanel()
@@ -323,7 +389,7 @@ class OverlayService : Service() {
             ov.editMode = false
             overlayParams?.let { p ->
                 p.flags = baseFlags(touchable = false)
-                runCatching { wm.updateViewLayout(ov, p) }
+                runCatching { (overlayWm ?: wm).updateViewLayout(ov, p) }
             }
         }
         hideEditorPanel()
@@ -592,9 +658,10 @@ class OverlayService : Service() {
     }
 
     private fun hideOverlayOnly() {
-        overlayView?.let { runCatching { wm.removeView(it) } }
+        overlayView?.let { ov -> runCatching { (overlayWm ?: wm).removeView(ov) } }
         overlayView = null
         overlayParams = null
+        overlayWm = null
         shownPkg = null
         shownCfg = null
     }
@@ -690,7 +757,7 @@ class OverlayService : Service() {
         private const val USAGE_POLL_MS = 600L
         private const val USAGE_LOOKBACK_MS = 10_000L
         private const val USAGE_INITIAL_LOOKBACK_MS = 24L * 60L * 60L * 1000L
-        private const val TAG = "OledGuardTrace"
+        private const val TAG = "EverOledTrace"
         private val ACCENT = Color.rgb(34, 211, 238)
 
         fun start(ctx: Context) {
