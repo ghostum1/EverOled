@@ -5,6 +5,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Единый источник версии: она же попадает в имя собранного APK.
+val appVersionName = "1.0.0"
+
 android {
     namespace = "com.example.oledguard"
     compileSdk = 35
@@ -14,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = appVersionName
     }
 
     buildTypes {
@@ -29,6 +32,17 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+
+    // Имя выходного файла: EverOled-v1.0.0.apk (для debug и release).
+    // В публичном API варианта AGP 8.7 outputFileName ещё нет, поэтому
+    // используем классический хук на outputs варианта.
+    @Suppress("DEPRECATION")
+    applicationVariants.all {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                "EverOled-v$appVersionName.apk"
+        }
+    }
 }
 
 dependencies {
